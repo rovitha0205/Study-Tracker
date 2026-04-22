@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "task_id": 1,
+      "name": "Math Chapter 1",
+      "subject": "Math",
+      "planned_hours": 2,
+      "completed": false
+    },
+    {
+      "task_id": 2,
+      "name": "DSA Practice",
+      "subject": "CS",
+      "planned_hours": 1,
+      "completed": true
+    }
+  ],
+
+  "exams": [
+    {
+      "subject": "Math",
+      "days_left": 5,
+      "topics": 10
+    }
+  ],
+
+  "stats": {
+    "planned_hours": 3,
+    "actual_hours": 1,
+    "completion_rate": 0
+  }
+}

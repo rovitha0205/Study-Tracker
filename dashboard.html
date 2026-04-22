@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>UniFlow Dashboard</title>
+
+<style>
+body{
+display:flex;
+height:100vh;
+background:#0F172A;
+color:white;
+font-family:Segoe UI;
+}
+
+.sidebar{
+width:220px;
+background:#1E293B;
+padding:20px;
+}
+
+.main{
+flex:1;
+padding:20px;
+}
+
+.card{
+background:#1E293B;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+}
+
+.task{
+display:flex;
+align-items:center;
+margin-bottom:10px;
+}
+
+.progress{
+background:#334155;
+height:10px;
+border-radius:10px;
+overflow:hidden;
+}
+
+.progress-fill{
+height:100%;
+width:0%;
+background:#22C55E;
+transition:0.4s;
+}
+
+button{
+padding:10px;
+background:#6366F1;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>UniFlow</h2>
+</div>
+
+<div class="main">
+
+<h1>Dashboard</h1>
+
+<!-- TASKS -->
+<div class="card">
+<h3>Today's Plan</h3>
+<div id="taskContainer"></div>
+<button onclick="addTask()">+ Add Task</button>
+</div>
+
+<!-- PROGRESS -->
+<div class="card">
+<h3>Progress</h3>
+<p id="percent">0%</p>
+
+<div class="progress">
+<div class="progress-fill" id="progressBar"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+
+// ------------------ LOAD TASKS ------------------
+async function loadTasks(){
+
+    let res = await fetch("/tasks");
+    let tasks = await res.json();
+
+    let container = document.getElementById("taskContainer");
+    container.innerHTML = "";
+
+    tasks.forEach(task => {
+
+        let div = document.createElement("div");
+        div.className = "task";
+
+        div.innerHTML = `
+            <input type="checkbox" ${task.completed ? "checked" : ""}>
+            <span>${task.name}</span>
+        `;
+
+        let checkbox = div.querySelector("input");
+
+        checkbox.addEventListener("change", async () => {
+            await toggleTask(task.task_id);
+        });
+
+        container.appendChild(div);
+    });
+}
+
+// ------------------ TOGGLE TASK ------------------
+async function toggleTask(task_id){
+
+    let res = await fetch("/toggle_task", {
+        method:"POST",
+        headers: {
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({task_id})
+    });
+
+    let stats = await res.json();
+
+    updateProgressUI(stats);
+}
+
+// ------------------ ADD TASK ------------------
+async function addTask(){
+
+    let name = prompt("Enter task");
+
+    if(!name) return;
+
+    let newTask = {
+        task_id: Date.now(),
+        name: name,
+        subject: "General",
+        planned_hours: 1,
+        completed: false
+    };
+
+    await fetch("/add_task", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify(newTask)
+    });
+
+    loadTasks();
+}
+
+// ------------------ UPDATE UI ------------------
+function updateProgressUI(stats){
+    let percent = Math.floor(stats.completion_rate * 100);
+
+    document.getElementById("percent").innerText = percent + "%";
+    document.getElementById("progressBar").style.width = percent + "%";
+}
+
+// INIT
+loadTasks();
+
+</script>
+
+</body>
+</html>
